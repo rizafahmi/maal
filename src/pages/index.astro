@@ -28,7 +28,7 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 								Harga Emas per Gram (Rp):
 								<button type="button" id="fetch-gold-btn" class="fetch-btn" title="Ambil harga emas pasar global (XAU/IDR)">&#8635; Update Harga Pasar</button>
 							</label>
-							<input type="number" id="gold-price" name="goldPrice" value="2300000" min="0" required />
+							<input type="text" inputmode="numeric" class="currency-input" id="gold-price" name="goldPrice" value="2.300.000" required />
 							<small id="gold-fetch-status" class="fetch-status"></small>
 						</div>
 					</fieldset>
@@ -38,12 +38,12 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 						
 						<div class="input-group">
 							<label for="asset-cash">Uang Tunai (Rp):</label>
-							<input type="number" id="asset-cash" name="cash" value="0" min="0" />
+							<input type="text" inputmode="numeric" class="currency-input" id="asset-cash" name="cash" value="0" />
 						</div>
 
 						<div class="input-group">
 							<label for="asset-savings">Tabungan di Bank (Rp):</label>
-							<input type="number" id="asset-savings" name="savings" value="0" min="0" />
+							<input type="text" inputmode="numeric" class="currency-input" id="asset-savings" name="savings" value="0" />
 						</div>
 
 						<div class="input-group">
@@ -53,12 +53,12 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 
 						<div class="input-group">
 							<label for="asset-stock">Surat Berharga / Saham (Rp):</label>
-							<input type="number" id="asset-stock" name="stock" value="0" min="0" />
+							<input type="text" inputmode="numeric" class="currency-input" id="asset-stock" name="stock" value="0" />
 						</div>
 
 						<div class="input-group">
 							<label for="asset-receivables">Piutang Lancar (Rp):</label>
-							<input type="number" id="asset-receivables" name="receivables" value="0" min="0" />
+							<input type="text" inputmode="numeric" class="currency-input" id="asset-receivables" name="receivables" value="0" />
 						</div>
 					</fieldset>
 				</form>
@@ -108,17 +108,25 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 					if (!form || !elTotalAssets || !elNisab || !elZakat || !elStatusMessage) return;
 
 					const formData = new FormData(form);
-					const goldPrice = Number(formData.get('goldPrice')) || 0;
 					
+					function getNumericValue(name: string) {
+						let val = formData.get(name) || '0';
+						if (typeof val === 'string') {
+							val = val.replace(/\./g, '');
+						}
+						return Number(val) || 0;
+					}
+
+					const goldPrice = getNumericValue('goldPrice');
 					const goldValInGram = Number(formData.get('gold')) || 0;
 					const goldInRupiah = goldValInGram * goldPrice;
 					
 					const assets = {
-						cash: formData.get('cash'),
-						savings: formData.get('savings'),
+						cash: getNumericValue('cash'),
+						savings: getNumericValue('savings'),
 						gold: goldInRupiah,
-						stock: formData.get('stock'),
-						receivables: formData.get('receivables')
+						stock: getNumericValue('stock'),
+						receivables: getNumericValue('receivables')
 					};
 
 					// @ts-ignore - Calculator returns exact schema but tsc doesn't know
@@ -137,9 +145,37 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 					}
 				}
 
-				// Attach event listeners for real-time recalculation
+				// Attach event listeners for real-time recalculation and currency formatting
 				inputs.forEach(input => {
-					input.addEventListener('input', updateCalculation);
+					if (input.classList.contains('currency-input')) {
+						input.addEventListener('input', function(this: HTMLInputElement, e) {
+							// Store cursor position
+							let cursorPosition = this.selectionStart || 0;
+							let originalLength = this.value.length;
+							
+							// Remove non-digits
+							let val = this.value.replace(/\D/g, '');
+							
+							// Add thousand separators
+							if (val) {
+								val = parseInt(val, 10).toString(); // remove leading zeros
+								val = val.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+							} else {
+								val = '';
+							}
+							
+							this.value = val;
+							
+							// Restore cursor position roughly
+							let newLength = this.value.length;
+							cursorPosition = cursorPosition + (newLength - originalLength);
+							this.setSelectionRange(cursorPosition, cursorPosition);
+							
+							updateCalculation();
+						});
+					} else {
+						input.addEventListener('input', updateCalculation);
+					}
 				});
 
 				// Fetch live gold price functionality
@@ -157,7 +193,8 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 							if (data && data.xau && data.xau.idr) {
 								// 1 Troy Ounce (XAU) = 31.1034768 grams
 								const pricePerGram = Math.floor(data.xau.idr / 31.1034768);
-								elGoldPrice.value = pricePerGram.toString();
+								// Apply thousand separator formatting to the fetched price
+								elGoldPrice.value = pricePerGram.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 								elFetchStatus.textContent = 'Harga berhasil diperbarui!';
 								elFetchStatus.className = 'fetch-status success';
 								updateCalculation(); // Trigger recalculation
