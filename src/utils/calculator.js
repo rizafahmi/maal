@@ -35,7 +35,7 @@ export function checkNisab(totalAssets, goldPrice) {
  * Calculates Zakat Maal.
  * @param {Object} assets Object containing asset values.
  * @param {number} goldPrice Current price of 1 gram of gold.
- * @returns {Object} Result object containing total assets, nisab, isMuzakki, and zakat.
+ * @returns {{ totalAssets: number, nisab: number, isMuzakki: boolean, zakat: number }} Result object containing total assets, nisab, isMuzakki, and zakat.
  */
 export function calculateZakat(assets, goldPrice) {
   const totalAssets = calculateTotalAssets(assets);
