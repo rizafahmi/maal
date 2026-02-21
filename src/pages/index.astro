@@ -24,8 +24,12 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 					<fieldset>
 						<legend>Asumsi Harga Emas Saat Ini</legend>
 						<div class="input-group">
-							<label for="gold-price">Harga Emas per Gram (Rp):</label>
+							<label for="gold-price" style="display: flex; justify-content: space-between; align-items: center;">
+								Harga Emas per Gram (Rp):
+								<button type="button" id="fetch-gold-btn" class="fetch-btn" title="Ambil harga emas pasar global (XAU/IDR)">&#8635; Update Harga Pasar</button>
+							</label>
 							<input type="number" id="gold-price" name="goldPrice" value="2300000" min="0" required />
+							<small id="gold-fetch-status" class="fetch-status"></small>
 						</div>
 					</fieldset>
 
@@ -91,6 +95,9 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 				if (!form) return;
 				
 				const inputs = form.querySelectorAll('input');
+				const btnFetchGold = document.getElementById('fetch-gold-btn') as HTMLButtonElement | null;
+				const elFetchStatus = document.getElementById('gold-fetch-status');
+				const elGoldPrice = document.getElementById('gold-price') as HTMLInputElement | null;
 				
 				const elTotalAssets = document.getElementById('result-total-assets');
 				const elNisab = document.getElementById('result-nisab');
@@ -132,8 +139,48 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 					input.addEventListener('input', updateCalculation);
 				});
 
-				// Initial calculation
-				updateCalculation();
+				// Fetch live gold price functionality
+				if (btnFetchGold && elGoldPrice && elFetchStatus) {
+					btnFetchGold.addEventListener('click', async () => {
+						try {
+							elFetchStatus.style.display = 'block';
+							elFetchStatus.textContent = 'Mengambil harga pasar...';
+							elFetchStatus.className = 'fetch-status loading';
+							btnFetchGold.disabled = true;
+							
+							const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json');
+							const data = await res.json();
+							
+							if (data && data.xau && data.xau.idr) {
+								// 1 Troy Ounce (XAU) = 31.1034768 grams
+								const pricePerGram = Math.floor(data.xau.idr / 31.1034768);
+								elGoldPrice.value = pricePerGram.toString();
+								elFetchStatus.textContent = 'Harga berhasil diperbarui!';
+								elFetchStatus.className = 'fetch-status success';
+								updateCalculation(); // Trigger recalculation
+							} else {
+								throw new Error('Format data tidak valid');
+							}
+						} catch (error) {
+							console.error('Gagal mengambil harga emas', error);
+							elFetchStatus.textContent = 'Gagal mengambil data. Coba lagi.';
+							elFetchStatus.className = 'fetch-status error';
+						} finally {
+							btnFetchGold.disabled = false;
+							setTimeout(() => {
+								if(elFetchStatus.className.includes('success')) {
+									elFetchStatus.style.display = 'none';
+								}
+							}, 3000);
+						}
+					});
+
+					// Auto-fetch on initial load
+					btnFetchGold.click();
+				} else {
+					// Initial calculation fallback if elements not found
+					updateCalculation();
+				}
 			});
 		</script>
 	</body>
@@ -335,5 +382,42 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 			align-items: flex-start;
 			gap: 0.25rem;
 		}
+		
+		.input-group label {
+			flex-direction: column;
+			align-items: flex-start !important;
+			gap: 0.5rem;
+		}
 	}
+
+	.fetch-btn {
+		background: rgba(56, 189, 248, 0.2);
+		color: var(--accent-color);
+		border: 1px solid var(--accent-color);
+		padding: 0.25rem 0.75rem;
+		border-radius: 4px;
+		font-size: 0.8rem;
+		cursor: pointer;
+		transition: all 0.2s;
+	}
+
+	.fetch-btn:hover:not(:disabled) {
+		background: var(--accent-color);
+		color: #fff;
+	}
+
+	.fetch-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.fetch-status {
+		display: none;
+		font-size: 0.85rem;
+		margin-top: 0.4rem;
+	}
+
+	.fetch-status.loading { color: var(--accent-color); }
+	.fetch-status.success { color: var(--success-color); }
+	.fetch-status.error { color: var(--warning-color); }
 </style>
