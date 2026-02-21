@@ -31,7 +31,7 @@ Pastikan kamu telah menginstal [Node.js](https://nodejs.org/) (versi 18.x atau y
 
 1.  Clone repositori ini:
     ```bash
-    git clone https://github.com/riza/maal.git
+    git clone https://github.com/rizafahmi/maal.git
     cd maal
     ```
 
