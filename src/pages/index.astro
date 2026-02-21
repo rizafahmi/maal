@@ -1,17 +1,140 @@
 ---
-
+import { calculateZakat, formatIDR } from '../utils/calculator.js';
 ---
 
-<html lang="en">
+<html lang="id">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>Kalkulator Zakat Maal</title>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<main id="app-container">
+			<header>
+				<h1>Kalkulator Zakat Maal</h1>
+				<p>Hitung zakat harta kamu secara akurat sesuai ketentuan syariah.</p>
+				<p><strong>Nisab:</strong> Setara 85 gram emas. <strong>Haul:</strong> 1 tahun. <strong>Tarif:</strong> 2.5%</p>
+			</header>
+
+			<section id="calculator-section">
+				<form id="zakat-form">
+					<fieldset>
+						<legend>Asumsi Harga Emas Saat Ini</legend>
+						<div class="input-group">
+							<label for="gold-price">Harga Emas per Gram (Rp):</label>
+							<input type="number" id="gold-price" name="goldPrice" value="2300000" min="0" required />
+						</div>
+					</fieldset>
+
+					<fieldset>
+						<legend>Harta Lancar / Simpanan</legend>
+						
+						<div class="input-group">
+							<label for="asset-cash">Uang Tunai (Rp):</label>
+							<input type="number" id="asset-cash" name="cash" value="0" min="0" />
+						</div>
+
+						<div class="input-group">
+							<label for="asset-savings">Tabungan di Bank (Rp):</label>
+							<input type="number" id="asset-savings" name="savings" value="0" min="0" />
+						</div>
+
+						<div class="input-group">
+							<label for="asset-gold">Emas Batangan / Perhiasan Simpanan (Rp):</label>
+							<input type="number" id="asset-gold" name="gold" value="0" min="0" />
+						</div>
+
+						<div class="input-group">
+							<label for="asset-stock">Surat Berharga / Saham (Rp):</label>
+							<input type="number" id="asset-stock" name="stock" value="0" min="0" />
+						</div>
+
+						<div class="input-group">
+							<label for="asset-receivables">Piutang Lancar (Rp):</label>
+							<input type="number" id="asset-receivables" name="receivables" value="0" min="0" />
+						</div>
+					</fieldset>
+				</form>
+			</section>
+
+			<section id="result-section">
+				<h2>Hasil Perhitungan</h2>
+				<div class="result-card">
+					<div class="result-item">
+						<span>Total Harta:</span>
+						<strong id="result-total-assets">Rp 0</strong>
+					</div>
+					<div class="result-item">
+						<span>Ambang Batas Nisab (85 gram):</span>
+						<strong id="result-nisab">Rp 195.500.000</strong>
+					</div>
+					<div id="status-message" class="status warning">
+						Total hartamu belum mencapai batas Nisab.
+					</div>
+					
+					<div class="zakat-amount">
+						<h3>Zakat Wajib Dikeluarkan (2.5%)</h3>
+						<strong id="result-zakat">Rp 0</strong>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<script>
+			import { calculateZakat, formatIDR } from '../utils/calculator.js';
+
+			document.addEventListener('DOMContentLoaded', () => {
+				const form = document.getElementById('zakat-form') as HTMLFormElement | null;
+				if (!form) return;
+				
+				const inputs = form.querySelectorAll('input');
+				
+				const elTotalAssets = document.getElementById('result-total-assets');
+				const elNisab = document.getElementById('result-nisab');
+				const elStatusMessage = document.getElementById('status-message');
+				const elZakat = document.getElementById('result-zakat');
+
+				function updateCalculation() {
+					if (!form || !elTotalAssets || !elNisab || !elZakat || !elStatusMessage) return;
+
+					const formData = new FormData(form);
+					const goldPrice = Number(formData.get('goldPrice')) || 0;
+					
+					const assets = {
+						cash: formData.get('cash'),
+						savings: formData.get('savings'),
+						gold: formData.get('gold'),
+						stock: formData.get('stock'),
+						receivables: formData.get('receivables')
+					};
+
+					// @ts-ignore - Calculator returns exact schema but tsc doesn't know
+					const result = calculateZakat(assets, goldPrice);
+
+					elTotalAssets.textContent = formatIDR(result.totalAssets);
+					elNisab.textContent = formatIDR(result.nisab);
+					elZakat.textContent = formatIDR(result.zakat);
+
+					if (result.isMuzakki) {
+						elStatusMessage.className = 'status success';
+						elStatusMessage.textContent = 'Alhamdulillah, hartamu telah mencapai Nisab. Kamu wajib mengeluarkan zakat.';
+					} else {
+						elStatusMessage.className = 'status warning';
+						elStatusMessage.textContent = 'Total hartamu belum mencapai batas Nisab.';
+					}
+				}
+
+				// Attach event listeners for real-time recalculation
+				inputs.forEach(input => {
+					input.addEventListener('input', updateCalculation);
+				});
+
+				// Initial calculation
+				updateCalculation();
+			});
+		</script>
 	</body>
 </html>
