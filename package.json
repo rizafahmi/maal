@@ -1,7 +1,23 @@
 {
   "name": "maal",
+  "description": "A beautiful and accurate Zakat Maal calculator built with Astro, TypeScript, and live gold price fetching.",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "author": "Riza <riza@example.com>",
+  "license": "MIT",
+  "keywords": [
+    "zakat",
+    "maal",
+    "calculator",
+    "islamic",
+    "finance",
+    "astro",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/riza/maal"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

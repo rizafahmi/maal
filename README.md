@@ -1,43 +1,78 @@
-# Astro Starter Kit: Minimal
+# 🌙 Kalkulator Zakat Maal (Maal)
 
-```sh
-npm create astro@latest -- --template minimal
-```
+> A beautiful, accurate, and real-time Zakat Maal calculator built with Astro and TypeScript.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Astro](https://img.shields.io/badge/Built_with-Astro-ff5d01.svg?logo=astro&logoColor=white)](https://astro.build/)
 
-## 🚀 Project Structure
+Hitung zakat harta kamu secara akurat sesuai ketentuan syariah. Proyek open-source ini mempermudah umat Muslim untuk menghitung kewajiban Zakat Maal mereka dengan mempertimbangkan harga emas real-time pasar global secara instan.
 
-Inside of your Astro project, you'll see the following folders and files:
+## ✨ Fitur Utama (Features)
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+*   **Real-time Gold Price**: Terintegrasi dengan API untuk mendapatkan harga emas (XAU/IDR) terkini sebagai acuan Nisab.
+*   **Perhitungan Real-time**: Memperhitungkan batas Nisab (85 gram emas) dan tarif 2.5% secara langsung saat nilai dimasukkan.
+*   **Formulir Komprehensif**: Mendukung perhitungan harta dari berbagai sumber, termasuk:
+    *   Uang Tunai
+    *   Tabungan Bank
+    *   Emas Batangan / Perhiasan Simpanan
+    *   Surat Berharga / Saham
+    *   Piutang Lancar
+*   **Premium & Modern UI**: Desain responsif, mulus, dan dinamis yang dibuat dengan Vanilla CSS, memberikan umpan balik (feedback) pengguna yang instan.
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## 🚀 Memulai Secara Lokal (Getting Started)
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Ingin menjalankan proyek ini di mesin lokal kamu atau bahkan ikut berkontribusi? Sangat mudah!
 
-Any static assets, like images, can be placed in the `public/` directory.
+### Prasyarat
 
-## 🧞 Commands
+Pastikan kamu telah menginstal [Node.js](https://nodejs.org/) (versi 18.x atau yang lebih baru).
 
-All commands are run from the root of the project, from a terminal:
+### Instalasi
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+1.  Clone repositori ini:
+    ```bash
+    git clone https://github.com/riza/maal.git
+    cd maal
+    ```
 
-## 👀 Want to learn more?
+2.  Instal seluruh dependensi:
+    ```bash
+    npm install
+    ```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+3.  Jalankan server pengembangan (development server):
+    ```bash
+    npm run dev
+    ```
+
+4.  Buka browser dan kunjungi `http://localhost:4321` 🎉
+
+## 🧪 Pengujian (Testing)
+
+Kami mengutamakan keandalan (reliability). Proyek ini dilengkapi dengan unit test dan E2E test.
+
+*   Jalankan Unit Test dengan Vitest:
+    ```bash
+    npm run test
+    ```
+*   Jalankan E2E Test dengan Playwright:
+    ```bash
+    npm run test:e2e
+    ```
+
+## 🤝 Mari Berkontribusi! (Contributing)
+
+Kami membangun ini untuk komunitas, dan **kami membutuhkan bantuanmu** untuk membuatnya lebih baik! Semua bentuk kontribusi seperti perbaikan *bug*, usulan *feature*, optimasi kode, atau bahkan perbaikan salah tik (*typo*) pada dokumentasi, sangat dihargai. 🌱
+
+Silakan baca [CONTRIBUTING.md](./CONTRIBUTING.md) untuk panduan mendetail mengenai standar kode, alur penyelesaian isu, dan langkah demi langkah *Pull Request* (PR).
+
+## 🛠️ Teknologi yang Digunakan (Tech Stack)
+
+*   [Astro](https://astro.build) - Web Framework Super Cepat
+*   [TypeScript](https://www.typescriptlang.org/) - Pengetikan Statis
+*   [Vitest](https://vitest.dev/) / [Playwright](https://playwright.dev/) - Otomatisasi Tes
+*   HTML & Vanilla CSS - Fondasi UI
+
+## 📄 Lisensi (License)
+
+Proyek Maal dilisensikan di bawah [MIT License](./LICENSE) yang bebas dan terbuka.
