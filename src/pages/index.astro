@@ -176,6 +176,11 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 					} else {
 						input.addEventListener('input', updateCalculation);
 					}
+
+					// Auto-select text on focus
+					input.addEventListener('focus', function(this: HTMLInputElement) {
+						this.select();
+					});
 				});
 
 				// Fetch live gold price functionality
