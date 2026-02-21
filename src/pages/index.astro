@@ -1,5 +1,5 @@
 ---
-import { calculateZakat, formatIDR } from '../utils/calculator.js';
+import { calculateZakat, formatIDR } from '../utils/calculator.ts';
 ---
 
 <html lang="id">
@@ -88,7 +88,7 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 		</main>
 
 		<script>
-			import { calculateZakat, formatIDR } from '../utils/calculator.js';
+			import { calculateZakat, formatIDR } from '../utils/calculator.ts';
 
 			document.addEventListener('DOMContentLoaded', () => {
 				const form = document.getElementById('zakat-form') as HTMLFormElement | null;
@@ -129,7 +129,6 @@ import { calculateZakat, formatIDR } from '../utils/calculator.js';
 						receivables: getNumericValue('receivables')
 					};
 
-					// @ts-ignore - Calculator returns exact schema but tsc doesn't know
 					const result = calculateZakat(assets, goldPrice);
 
 					elTotalAssets.textContent = formatIDR(result.totalAssets);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateZakat, checkNisab, calculateTotalAssets } from '../src/utils/calculator.js';
+import { calculateZakat, checkNisab, calculateTotalAssets } from '../src/utils/calculator.ts';
 
 describe('Zakat Maal Calculator Logic', () => {
   const goldPrice = 2300000; // Example gold price per gram

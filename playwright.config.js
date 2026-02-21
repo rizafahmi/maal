@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: /.*\.spec\.js/,
+  testMatch: /.*\.spec\.ts/,
   fullyParallel: true,
   retries: 0,
   workers: 1,
